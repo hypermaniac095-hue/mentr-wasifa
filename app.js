@@ -15,7 +15,7 @@ const ENROLL_COURSES = [
   'University Applications'
 ];
 
-let isEditMode = true;
+let isEditMode = false;
 
 function renderPartnerLinks() {
   const container = document.getElementById('partner-links-list');
@@ -69,7 +69,6 @@ function closeModal(id) {
 }
 
 function openBookingModal(track = '') {
-  if (isEditMode) return;
   document.getElementById('booking-goal').value = track ? `Interested in: ${track}` : '';
   document.getElementById('booking-confirm').classList.add('hidden');
   openModal('booking-modal');
@@ -113,7 +112,6 @@ function handleWhatsAppEnroll(e) {
 }
 
 function openAuthModal(tab = 'login') {
-  if (isEditMode) return;
   switchAuthTab(tab);
   document.getElementById('auth-message').textContent = '';
   openModal('auth-modal');
