@@ -309,9 +309,14 @@ renderPartnerLinks();
 renderEnrollCheckboxes();
 
 onAuthStateChanged(auth, (user) => {
-  if (user && user.emailVerified && !isRegistering) {
-    const onIndex = window.location.pathname.endsWith("/") || window.location.pathname.endsWith("index.html");
-    if (onIndex) window.location.href = DASHBOARD_REDIRECT;
+  const path = window.location.pathname;
+  const onIndex = path.endsWith("/") || path.endsWith("index.html");
+  const onDashboard = path.endsWith("dashboard.html");
+
+  if (user && user.emailVerified && !isRegistering && onIndex) {
+    window.location.href = DASHBOARD_REDIRECT;
+  } else if (!user && onDashboard) {
+    window.location.href = "./index.html?auth=login";
   }
 });
 
