@@ -250,8 +250,11 @@ async function handleRegister(event) {
 
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await syncUserProfile(cred.user, name);
-    await sendEmailVerification(cred.user);
+    const actionCodeSettings = {
+      url: `${window.location.origin}/mentr-wasifa/verify.html`,
+      handleCodeInApp: false
+    };
+    await sendEmailVerification(cred.user, actionCodeSettings);
     await signOut(auth);
     setAuthMessage("Account created. Check your inbox and verify your email before logging in.");
   } catch (err) {
