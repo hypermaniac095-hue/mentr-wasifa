@@ -321,7 +321,6 @@
 
       <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
         <h3 class="text-xl font-extrabold">Quick Register</h3>
-        <p class="text-xs text-white/60">Stored locally in this browser only (no Google button, no verification).</p>
         <input id="register-name" type="text" required placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-void-black border border-navy-electric text-sm" />
         <input id="register-email" type="email" required placeholder="Email Address" class="w-full px-4 py-3 rounded-xl bg-void-black border border-navy-electric text-sm" />
         <button type="submit" class="btn-primary w-full py-3 rounded-full text-sm cursor-pointer">Save &amp; Continue</button>
@@ -331,13 +330,7 @@
     </div>
   </div>
 
-  <!-- Floating Edit / Export Bar -->
-  <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-obsidian/95 border border-cyan-logo/40 p-2 rounded-full">
-    <button onclick="toggleEditMode()" class="px-4 py-2 rounded-full bg-navy-deep text-cyan-logo text-xs font-bold cursor-pointer">
-      <span id="edit-label">Done Editing</span>
-    </button>
-    <button onclick="downloadUpdatedHTML()" class="px-4 py-2 rounded-full bg-cyan-logo text-void-black text-xs font-extrabold cursor-pointer">Download HTML</button>
-  </div>
+  
 
   <script src="app.js"></script>
 </body>
