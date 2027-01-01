@@ -119,7 +119,7 @@ function openBookingModal(track = "1-on-1 Mentorship Core") {
   selectedBookingTrack = track;
   const goalEl = document.getElementById("booking-goal");
   if (goalEl) goalEl.value = track ? `Interested in: ${track}` : "";
-  openAuthModal("register");
+  openAuthModal("login");
 }
 
 async function syncUserProfile(user, extraName = "") {
