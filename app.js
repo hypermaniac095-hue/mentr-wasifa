@@ -266,7 +266,7 @@ async function handleRegister(event) {
     };
     await sendEmailVerification(cred.user, actionCodeSettings);
     await signOut(auth);
-    setAuthMessage("Account created. Check your inbox and verify your email before logging in.");
+    setAuthMessage("Account created. Check your inbox(or SPAM folder) and verify your email before logging in.");
   } catch (err) {
     setAuthMessage(err?.message || "Registration failed.", true);
   } finally {
@@ -284,9 +284,13 @@ async function handleLogin(event) {
   try {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     if (!cred.user.emailVerified) {
-      await sendEmailVerification(cred.user);
+      const actionCodeSettings = {
+      url: `${window.location.origin}/mentr-wasifa/verify.html`,
+      handleCodeInApp: false
+    };
+      await sendEmailVerification(cred.user, actionCodeSettings);
       await signOut(auth);
-      setAuthMessage("Email not verified yet. A fresh verification link was sent.", true);
+      setAuthMessage("Email not verified yet. A fresh verification link was sent(Check the SPAM folder).", true);
       return;
     }
     await syncUserProfile(cred.user);
