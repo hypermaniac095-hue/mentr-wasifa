@@ -324,12 +324,13 @@ Object.assign(window, {
 renderPartnerLinks();
 renderEnrollCheckboxes();
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   const path = window.location.pathname;
   const onIndex = path.endsWith("/") || path.endsWith("index.html");
   const onDashboard = path.endsWith("dashboard.html");
 
   if (user && user.emailVerified && !isRegistering && onIndex) {
+    await syncUserProfile(user);
     window.location.href = DASHBOARD_REDIRECT;
   } else if (!user && onDashboard) {
     window.location.href = "./index.html?auth=login";
