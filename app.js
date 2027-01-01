@@ -314,3 +314,8 @@ onAuthStateChanged(auth, (user) => {
     if (onIndex) window.location.href = DASHBOARD_REDIRECT;
   }
 });
+
+
+if (new URLSearchParams(window.location.search).get("auth") === "login") {
+  openAuthModal("login");
+}
