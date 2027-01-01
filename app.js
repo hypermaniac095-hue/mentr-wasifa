@@ -259,6 +259,7 @@ async function handleRegister(event) {
 
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await syncUserProfile(cred.user, name);
     const actionCodeSettings = {
       url: `${window.location.origin}/mentr-wasifa/verify.html`,
       handleCodeInApp: false
