@@ -128,22 +128,24 @@ function openBookingModal(track = "1-on-1 Mentorship Core") {
 
 async function syncUserProfile(user, extraName = "") {
   const displayName = (extraName || user.displayName || "").trim();
-  try {
-    if (extraName && user.displayName !== extraName) {
-      await updateProfile(user, { displayName: extraName });
-    }
-    await setDoc(
-      doc(db, "users", user.uid),
-      {
-        uid: user.uid,
-        email: user.email || "",
-        name: displayName,
-        provider: user.providerData?.[0]?.providerId || "password",
-        emailVerified: Boolean(user.emailVerified),
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
+  console.warn("SYNC START", user.uid, displayName);
+  if (extraName && user.displayName !== extraName) {
+    await updateProfile(user, { displayName: extraName });
+  }
+  await setDoc(
+    doc(db, "users", user.uid),
+    {
+      uid: user.uid,
+      email: user.email || "",
+      name: displayName,
+      provider: user.providerData?.[0]?.providerId || "password",
+      emailVerified: Boolean(user.emailVerified),
+      updatedAt: serverTimestamp()
+    },
+    { merge: true }
+  );
+  console.warn("SYNC DONE", user.uid);
+}
   } catch (err) {
     console.error("FIRESTORE SAVE ERROR:", err);
     setAuthMessage("Save error: " + (err?.code || err?.message || err), true);
