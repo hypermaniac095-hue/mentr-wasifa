@@ -145,7 +145,6 @@ async function syncUserProfile(user, extraName = "") {
     { merge: true }
   );
   console.warn("SYNC DONE", user.uid);
-}
   } catch (err) {
     console.error("FIRESTORE SAVE ERROR:", err);
     setAuthMessage("Save error: " + (err?.code || err?.message || err), true);
