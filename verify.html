@@ -48,20 +48,40 @@
       color: #2dd4bf;
       text-transform: uppercase;
     }
-    .status {
-      margin-top: 18px;
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.72);
-      text-align: center;
-    }
-    .status a {
-      color: #2dd4bf;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .status a:hover {
-      text-decoration: underline;
-    }
+    .actions {
+       margin-top: 28px;
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+       gap: 12px;
+     }
+     .cta-btn {
+       display: inline-flex;
+       align-items: center;
+       justify-content: center;
+       width: 100%;
+       max-width: 300px;
+       padding: 15px 28px;
+       border-radius: 14px;
+       background: #2dd4bf;
+       color: #020810;
+       font-size: 1.05rem;
+       font-weight: 800;
+       letter-spacing: 0.01em;
+       text-decoration: none;
+       box-shadow: 0 10px 30px rgba(45, 212, 191, 0.28);
+       transition: transform 0.15s ease, filter 0.15s ease;
+     }
+     .cta-btn:hover {
+       transform: translateY(-1px);
+       filter: brightness(1.06);
+     }
+     .status {
+       margin: 0;
+       font-size: 0.875rem;
+       color: rgba(255, 255, 255, 0.72);
+       text-align: center;
+     }
   </style>
 </head>
 <body>
@@ -78,9 +98,10 @@
           <span class="wordmark-sub">WASIFA</span>
         </span>
       </a>
-      <p id="verify-note" class="status">
-        Checking verification… <a href="./index.html?auth=login">Continue to login</a>
-      </p>
+     <div class="actions">
+       <a id="login-cta" class="cta-btn" href="./index.html?auth=login">Log in</a>
+       <p id="verify-note" class="status">Checking verification…</p>
+     </div>
     </div>
   </main>
 
@@ -89,12 +110,12 @@
     import { getAuth, applyActionCode } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "PASTE_API_KEY",
+      apiKey: "AIzaSyC5B6ocVq4jP0WeQxzsZNtw6pCRrLxtcgU",
       authDomain: "mentr-wasifa.firebaseapp.com",
       projectId: "mentr-wasifa",
       storageBucket: "mentr-wasifa.firebasestorage.app",
-      messagingSenderId: "PASTE_SENDER_ID",
-      appId: "PASTE_APP_ID",
+      messagingSenderId: "1031004075160",
+      appId: "1:1031004075160:web:3552bda2fe8c9320a08ced",
       measurementId: "G-8ZHCZ7Q41J"
     };
 
@@ -108,12 +129,12 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         await applyActionCode(auth, oobCode);
-        note.innerHTML = 'Email verified. <a href="./index.html?auth=login">Log in to continue</a>';
+        note.textContent = "Email verified. Tap above to continue.";
       } catch {
-        note.innerHTML = 'Link already used or expired. <a href="./index.html?auth=login">Log in to continue</a>';
+        note.textContent = "Link already used or expired. You can still log in.";
       }
     } else {
-      note.innerHTML = 'Ready. <a href="./index.html?auth=login">Log in to continue</a>';
+      note.textContent = "Ready. Tap above to continue.";
     }
   </script>
 </body>
