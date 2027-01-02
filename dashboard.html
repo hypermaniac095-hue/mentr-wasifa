@@ -131,7 +131,7 @@
 
         <div class="flex flex-wrap items-center justify-between text-xs text-white/65 gap-2">
           <span id="db-points-text">0 Leaderboard Points</span>
-          <span id="db-reset-countdown" class="font-mono text-cyan-logo">Next reset 12:00 AM PST in --:--:--</span>
+          <span id="db-reset-countdown" class="font-mono text-cyan-logo">Next reset 12:00 AM PKT in --:--:--</span>
         </div>
       </section>
 
@@ -250,7 +250,7 @@
     function getSecondsUntilNextMidnightPST() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Los_Angeles",
+        timeZone: "Asia/Karachi",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
@@ -261,18 +261,32 @@
       return Math.max(0, 86400 - elapsed);
     }
 
-    function startPstCountdown() {
-      const el = document.getElementById("db-reset-countdown");
-      const tick = () => {
-        const diff = getSecondsUntilNextMidnightPST();
-        const h = String(Math.floor(diff / 3600)).padStart(2, "0");
-        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
-        const s = String(diff % 60).padStart(2, "0");
-        el.textContent = `Next reset 12:00 AM PST in ${h}:${m}:${s}`;
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
+function getSecondsUntilNextMidnightPKT() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const elapsed = Number(map.hour) * 3600 + Number(map.minute) * 60 + Number(map.second);
+  return Math.max(0, 86400 - elapsed);
+}
+
+  function startPktCountdown() {
+    const el = document.getElementById("db-reset-countdown");
+    const tick = () => {
+      const diff = getSecondsUntilNextMidnightPKT();
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const s = String(diff % 60).padStart(2, "0");
+      el.textContent = `Next reset 12:00 AM PKT in ${h}:${m}:${s}`;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
 
     async function hydrateFromFirestore(user) {
       const snap = await getDoc(doc(db, "users", user.uid));
@@ -289,7 +303,7 @@
     }
 
     renderSidebarAndTiles();
-    startPstCountdown();
+    startPktCountdown();
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
