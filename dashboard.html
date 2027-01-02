@@ -145,7 +145,18 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      query,
+      orderBy,
+      limit,
+      getDocs,
+      where,
+      getCountFromServer,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC5B6ocVq4jP0WeQxzsZNtw6pCRrLxtcgU",
@@ -295,6 +306,22 @@ async function hydrateFromFirestore(user) {
    document.getElementById("db-accuracy-text").textContent = attempted > 0
      ? `Accuracy: ${percentage}% (${correct}/${attempted} right)`
      : "Accuracy: 0% (0/0 right)";
+
+  const topSnap = await getDocs(
+    query(collection(db, "leaderboard"), orderBy("points", "desc"), limit(50))
+  );
+  const topDocs = topSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const myIdx = topDocs.findIndex(u => u.id === user.uid);
+  const rankEl = document.getElementById("db-rank-big");
+  
+  if (myIdx >= 0) {
+    rankEl.textContent = `#${myIdx + 1} / ${topDocs.length}`;
+  } else {
+    const higherSnap = await getCountFromServer(
+      query(collection(db, "leaderboard"), where("points", ">", points))
+    );
+    rankEl.textContent = `#${higherSnap.data().count + 1}`;
+  }
 
    const isAdmin = data.role === "admin";
    document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
