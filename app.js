@@ -14,6 +14,7 @@ import {
   getFirestore,
   doc,
   setDoc,
+  increment,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -146,12 +147,27 @@ async function syncUserProfile(user, extraName = "") {
       { merge: true }
     );
     console.warn("SYNC DONE", user.uid);
+    await syncLeaderboardProfile(user, extraName);
   } catch (err) {
     console.error("FIRESTORE SAVE ERROR:", err);
     setAuthMessage("Save error: " + (err?.code || err?.message || err), true);
     alert("Firestore error: " + (err?.code || err?.message || err));
     throw err;
   }
+}
+
+async function syncLeaderboardProfile(user, extraName = "") {
+  const rawName = extraName || user.displayName || "";
+  const safeName = rawName.trim() || "Student";
+
+  await setDoc(
+    doc(db, "leaderboard", user.uid),
+    {
+      name: safeName,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 async function handleBookingSubmit(e) {
