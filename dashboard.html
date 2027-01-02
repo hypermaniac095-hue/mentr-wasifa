@@ -172,7 +172,7 @@
     };
 
     const MODULES = [
-      { key: "quiz", num: "1.", label: "Quiz", meta: "10 Qs", eyebrow: "Daily Sprint", desc: "10 MCQs · 5:00 timer · Resets 12:00 AM PST", icon: "dumbbell" },
+      { key: "quiz", num: "1.", label: "Quiz", meta: "10 Qs", eyebrow: "Daily Sprint", desc: "10 MCQs · 5:00 timer · Resets 12:00 AM PKT", icon: "dumbbell" },
       { key: "flashcards", num: "2.", label: "Flashcards", meta: "Flip", eyebrow: "Active Recall", desc: "Tap to flip previous-day MCQ cards", icon: "cards" },
       { key: "community", num: "3.", label: "Community", meta: "Live", eyebrow: "Doubt Solver", desc: "Discuss with peers & mentor announcements", icon: "chat" },
       { key: "notes", num: "4.", label: "Notes", meta: "Files", eyebrow: "Study Vault", desc: "Admin-curated PDF & DOCX summaries", icon: "clipboard" },
@@ -261,20 +261,6 @@
       const elapsed = Number(map.hour) * 3600 + Number(map.minute) * 60 + Number(map.second);
       return Math.max(0, 86400 - elapsed);
     }
-
-function getSecondsUntilNextMidnightPKT() {
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Karachi",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).formatToParts(now);
-  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-  const elapsed = Number(map.hour) * 3600 + Number(map.minute) * 60 + Number(map.second);
-  return Math.max(0, 86400 - elapsed);
-}
 
   function startPktCountdown() {
     const el = document.getElementById("db-reset-countdown");
