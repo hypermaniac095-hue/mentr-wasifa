@@ -313,8 +313,30 @@
     }
 
     async function loadLeaderboard(user) {
-      const snap = await getDoc(doc(db, "users", user.uid));
-      const me = snap.exists() ? { id: user.uid, ...snap.data() } : { id: user.uid, name: user.displayName || user.email || "Student", points: 0, quizAttempted: 0, quizCorrect: 0 };
+      const [userSnap, boardSnap] = await Promise.all([
+        getDoc(doc(db, "users", user.uid)),
+        getDoc(doc(db, "leaderboard", user.uid)),
+      ]);
+      
+      const userData = userSnap.exists() ? userSnap.data() : {};
+      const boardData = boardSnap.exists() ? boardSnap.data() : {};
+      
+      const me = {
+        id: user.uid,
+        ...userData,
+        ...boardData,
+        role: userData.role,
+        name: boardData.name ?? userData.name ?? user.displayName ?? user.email ?? "Student",
+        points: typeof boardData.points === "number"
+          ? boardData.points
+          : (typeof userData.points === "number" ? userData.points : 0),
+        quizAttempted: typeof boardData.quizAttempted === "number"
+          ? boardData.quizAttempted
+          : (typeof userData.quizAttempted === "number" ? userData.quizAttempted : 0),
+        quizCorrect: typeof boardData.quizCorrect === "number"
+          ? boardData.quizCorrect
+          : (typeof userData.quizCorrect === "number" ? userData.quizCorrect : 0),
+      };
 
       const displayName = (me.name || user.displayName || user.email || "Student").trim();
       document.getElementById("db-username").textContent = displayName;
