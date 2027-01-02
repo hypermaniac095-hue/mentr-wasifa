@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentr Wasifa — Daily Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            'void-black': '#02060D',
+            'obsidian': '#050B14',
+            'navy-deep': '#061A2F',
+            'navy-electric': '#0E3A5D',
+            'cyan-logo': '#2DD4BF',
+            'cyan-bright': '#00F2FE',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #02060D; color: #fff; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(6,26,47,0.62) 0%, rgba(5,11,20,0.92) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(45,212,191,0.2);
+    }
+    .btn-secondary {
+      background: rgba(6,26,47,0.65);
+      border: 1px solid rgba(45,212,191,0.35);
+      color: #fff;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2DD4BF 0%, #00F2FE 100%);
+      color: #02060D;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-void-black text-white">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 h-16 bg-obsidian/95 backdrop-blur-xl border-b border-navy-electric/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-navy-deep border border-cyan-logo/30 text-cyan-logo cursor-pointer" aria-label="Toggle sidebar">☰</button>
+      <span class="font-extrabold text-base sm:text-lg">Mentr <span class="text-cyan-logo">Wasifa</span></span>
+      <span id="admin-badge" class="hidden px-2.5 py-0.5 rounded-full bg-cyan-bright/15 border border-cyan-bright/50 text-cyan-bright text-xs font-bold">ADMIN</span>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="./index.html" class="btn-secondary px-3.5 py-2 rounded-full text-xs font-semibold">Home</a>
+      <button onclick="handleLogout()" class="btn-primary px-4 py-2 rounded-full text-xs cursor-pointer">Log Out</button>
+    </div>
+  </header>
+
+  <div class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Persistent Sidebar -->
+    <aside id="notes-sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-obsidian border-r border-navy-electric/70 p-4 flex flex-col gap-1.5 transition-transform -translate-x-full lg:translate-x-0">
+      <a href="./dashboard.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70"><span>Overview</span><span class="text-xs">Home</span></a>
+      <a href="./quiz.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70"><span>1. Quiz</span><span class="text-xs">10 Qs</span></a>
+      <a href="./notes.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between bg-navy-deep text-cyan-logo border border-cyan-logo/40"><span>2. Notes</span><span class="text-xs">Canvas</span></a>
+      <a href="./flashcards.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70"><span>3. Flash Cards</span><span class="text-xs">Flip</span></a>
+      <a href="./masterbooks.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70"><span>4. Masterbooks</span><span class="text-xs">Files</span></a>
+      <a href="./mock-tests.html" class="px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70"><span>5. Mock Tests</span><span class="text-xs">Files</span></a>
+      <a href="./leaderboard.html" class="mt-2 px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70 border-t border-navy-electric/60 pt-4"><span>6. Leaderboard</span><span class="text-xs text-cyan-logo">Rank</span></a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5 sm:p-8 max-w-6xl mx-auto space-y-6">
+      <!-- Header Box -->
+      <section class="glass-card rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Notes</h1>
+          <p id="notes-path" class="font-mono text-xs sm:text-sm text-cyan-logo">
+            Physics/Thermodynamics/Specific-Heat-Capacity
+          </p>
+          <p class="text-xs text-white/65">
+            Daily PKT Date: <span id="notes-date" class="font-mono text-white">----/--/--</span> · Text-only canvas view (no direct download)
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="admin-publish-btn" onclick="openAdminModal()" class="hidden btn-primary px-4 py-2.5 rounded-2xl text-xs cursor-pointer">+ Publish Daily JSON</button>
+          <button onclick="prevPage()" class="btn-secondary px-3.5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer">Prev</button>
+          <span id="page-indicator" class="px-3 py-2 rounded-xl bg-navy-deep border border-navy-electric text-xs font-mono">1 / 1</span>
+          <button onclick="nextPage()" class="btn-secondary px-3.5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer">Next</button>
+        </div>
+      </section>
+
+      <!-- Embedded Canvas Viewer -->
+      <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="w-full overflow-hidden rounded-2xl border border-navy-electric/80 bg-void-black select-none" oncontextmenu="return false;">
+          <canvas id="notes-canvas" class="block w-full h-auto"></canvas>
+        </div>
+        <div id="notes-status" class="text-xs text-white/65 flex flex-wrap items-center justify-between gap-2">
+          <span>Source: <strong id="notes-source" class="text-cyan-logo">Checking Firestore...</strong></span>
+          <span>Tip: Flip pages to read Definitions, Formulae, Story Hook &amp; Tricky Logic.</span>
+        </div>
+      </section>
+
+      <!-- Admin JSON Publisher & Drive Backup Exporter -->
+      <section id="admin-modal" class="hidden glass-card rounded-3xl p-6 space-y-4 border border-cyan-bright/40">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-cyan-bright">Admin Daily Notes Publisher</h2>
+            <p class="text-xs text-white/70">Saves compact text to <code>notes_daily/{YYYY-MM-DD}</code> and exports a backup JSON for Google Drive <code>notes/</code>.</p>
+          </div>
+          <button onclick="closeAdminModal()" class="btn-secondary px-3 py-1.5 rounded-full text-xs cursor-pointer">Close</button>
+        </div>
+        <textarea id="admin-json-input" rows="12" class="w-full rounded-2xl bg-void-black border border-navy-electric p-4 font-mono text-xs text-white/90 focus:outline-none focus:border-cyan-logo"></textarea>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="publishNotesToFirestore()" class="btn-primary px-5 py-2.5 rounded-2xl text-xs cursor-pointer">Save to Firestore</button>
+          <button onclick="downloadBackupJson()" class="btn-secondary px-5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer">Export Backup JSON (for Drive)</button>
+        </div>
+        <p id="admin-feedback" class="text-xs text-cyan-logo"></p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    function getPktDateKey() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Karachi",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+    }
+
+    const pktDate = getPktDateKey();
+    document.getElementById("notes-date").textContent = pktDate;
+
+    const FALLBACK_NOTE = {
+      subject: "Physics",
+      chapter: "Thermodynamics",
+      topic: "Specific-Heat-Capacity",
+      storyHook: "Imagine two pots on the same stove: water is a patient guard taking heavy heat before rising 1 K, while iron panics fast. Remember Iqbal's call: 'Khudi ko kar buland itna'—steady heat builds real strength.",
+      definitions: [
+        "Specific heat capacity (c): Heat needed to raise 1 kg of a substance by 1 K at constant pressure.",
+        "Molar heat heat capacity (C): Heat needed to raise 1 mole of a substance by 1 K."
+      ],
+      formulae: [
+        "Q = m * c * deltaT",
+        "c = Q / (m * deltaT)  [Unit: J/(kg*K)]",
+        "Heat lost by hot body = Heat gained by cold body (insulated)"
+      ],
+      trickyQuestions: [
+        "Trap Q1: Equal masses of water & copper get equal Q. Who hits higher T? -> Copper (smaller c).",
+        "Logic Q2: Why does deltaT in Celsius equal deltaT in Kelvin? -> Same step size (273.15 cancels)."
+      ]
+    };
+
+    let currentNote = FALLBACK_NOTE;
+    let pages = [];
+    let pageIndex = 0;
+    let currentUserEmail = "";
+
+    function formatPath(note) {
+      const clean = (v, fallback) => String(v || fallback).trim().replace(/\s+/g, "-");
+      return `${clean(note.subject, "Subject")}/${clean(note.chapter, "Chapter")}/${clean(note.topic, "Topic")}`;
+    }
+
+    function buildPages(note) {
+      const p1 = [
+        { type: "heading", text: "1. Core Definitions" },
+        ...(note.definitions || []).map(d => ({ type: "body", text: "• " + d })),
+        { type: "heading", text: "2. Key Formulae" },
+        ...(note.formulae || []).map(f => ({ type: "code", text: f }))
+      ];
+      const p2 = [
+        { type: "heading", text: "3. Memory Story Hook" },
+        { type: "body", text: note.storyHook || "" },
+        { type: "heading", text: "4. Unique-Logic Questions" },
+        ...(note.trickyQuestions || []).map(q => ({ type: "body", text: "▸ " + q }))
+      ];
+      return [p1, p2];
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function renderCanvas() {
+      const canvas = document.getElementById("notes-canvas");
+      const ctx = canvas.getContext("2d");
+      const width = 1040;
+      const height = 620;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.aspectRatio = `${width} / ${height}`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      grad.addColorStop(0, "#050B14");
+      grad.addColorStop(1, "#061A2F");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle watermark deterrence
+      ctx.save();
+      ctx.fillStyle = "rgba(45, 212, 191, 0.045)";
+      ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.rotate(-0.22);
+      for (let y = -120; y < height + 260; y += 140) {
+        for (let x = -220; x < width + 220; x += 340) {
+          ctx.fillText("MENTR WASIFA • NOTES", x, y);
+        }
+      }
+      ctx.restore();
+
+      // Top path bar inside canvas
+      ctx.fillStyle = "#2DD4BF";
+      ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(formatPath(currentNote), 44, 52);
+
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.25)";
+      ctx.beginPath();
+      ctx.moveTo(44, 72);
+      ctx.lineTo(width - 44, 72);
+      ctx.stroke();
+
+      let y = 114;
+      const blocks = pages[pageIndex] || [];
+      for (const blk of blocks) {
+        if (blk.type === "heading") {
+          ctx.fillStyle = "#00F2FE";
+          ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(blk.text, 44, y);
+          y += 36;
+        } else if (blk.type === "code") {
+          ctx.fillStyle = "rgba(2, 6, 13, 0.85)";
+          ctx.fillRect(44, y - 22, width - 88, 40);
+          ctx.fillStyle = "#2DD4BF";
+          ctx.font = "600 18px monospace";
+          ctx.fillText(blk.text, 60, y + 4);
+          y += 54;
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.font = "500 19px 'Plus Jakarta Sans', sans-serif";
+          const lines = wrapLines(ctx, blk.text, width - 92);
+          for (const line of lines) {
+            ctx.fillText(line, 44, y);
+            y += 30;
+          }
+          y += 10;
+        }
+      }
+
+      // Footer inside canvas
+      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`PKT ${pktDate} · Page ${pageIndex + 1} of ${pages.length} · ${currentUserEmail || "Student"}`, 44, height - 26);
+
+      document.getElementById("notes-path").textContent = formatPath(currentNote);
+      document.getElementById("page-indicator").textContent = `${pageIndex + 1} / ${pages.length}`;
+    }
+
+    async function loadDailyNotes() {
+      const cacheKey = `mw_notes_${pktDate}`;
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        try {
+          currentNote = JSON.parse(cached);
+          document.getElementById("notes-source").textContent = `Cache (notes_daily/${pktDate})`;
+          pages = buildPages(currentNote);
+          renderCanvas();
+          return;
+        } catch {}
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "notes_daily", pktDate));
+        if (snap.exists()) {
+          currentNote = snap.data();
+          sessionStorage.setItem(cacheKey, JSON.stringify(currentNote));
+          document.getElementById("notes-source").textContent = `Firestore (notes_daily/${pktDate})`;
+        } else {
+          document.getElementById("notes-source").textContent = `Starter Fallback (${pktDate})`;
+        }
+      } catch (err) {
+        console.warn("Notes load fallback:", err);
+        document.getElementById("notes-source").textContent = "Offline / Blocked Fallback";
+      }
+      pages = buildPages(currentNote);
+      renderCanvas();
+    }
+
+    function prevPage() {
+      if (pageIndex > 0) { pageIndex -= 1; renderCanvas(); }
+    }
+    function nextPage() {
+      if (pageIndex < pages.length - 1) { pageIndex += 1; renderCanvas(); }
+    }
+
+    function openAdminModal() {
+      document.getElementById("admin-json-input").value = JSON.stringify(currentNote, null, 2);
+      document.getElementById("admin-modal").classList.remove("hidden");
+    }
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
+
+    async function publishNotesToFirestore() {
+      const feedback = document.getElementById("admin-feedback");
+      try {
+        const parsed = JSON.parse(document.getElementById("admin-json-input").value);
+        await setDoc(doc(db, "notes_daily", pktDate), parsed);
+        sessionStorage.setItem(`mw_notes_${pktDate}`, JSON.stringify(parsed));
+        currentNote = parsed;
+        pageIndex = 0;
+        pages = buildPages(currentNote);
+        renderCanvas();
+        document.getElementById("notes-source").textContent = `Firestore (notes_daily/${pktDate})`;
+        feedback.textContent = `Saved notes_daily/${pktDate} to Firestore.`;
+      } catch (err) {
+        feedback.textContent = `Publish failed: ${err.message}`;
+      }
+    }
+
+    function downloadBackupJson() {
+      const raw = document.getElementById("admin-json-input").value || JSON.stringify(currentNote, null, 2);
+      const blob = new Blob([raw], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${pktDate}_notes.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("admin-feedback").textContent = `Downloaded ${pktDate}_notes.json — move it into Drive/notes/.`;
+    }
+
+    function toggleSidebar() {
+      document.getElementById("notes-sidebar")?.classList.toggle("-translate-x-full");
+    }
+
+    async function handleLogout() {
+      await signOut(auth);
+      window.location.href = "./index.html?auth=login";
+    }
+
+    window.addEventListener("resize", renderCanvas);
+    Object.assign(window, {
+      prevPage, nextPage, openAdminModal, closeAdminModal,
+      publishNotesToFirestore, downloadBackupJson, toggleSidebar, handleLogout
+    });
+
+    pages = buildPages(currentNote);
+    renderCanvas();
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return (window.location.href = "./index.html?auth=login");
+      if (!user.emailVerified) return (window.location.href = "./verify.html");
+      currentUserEmail = user.email || "";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        const isAdmin = snap.exists() && snap.data().role === "admin";
+        document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
+        document.getElementById("admin-publish-btn")?.classList.toggle("hidden", !isAdmin);
+      } catch (err) {
+        console.warn("Role check failed:", err);
+      }
+      await loadDailyNotes();
+    });
+  </script>
+</body>
+</html>
