@@ -185,7 +185,17 @@
     let secondsLeft = 300;
     let activeQuestions = SAMPLE_MCQS;
     let timedOut = false;
-    
+
+    function setQuizInputsDisabled(disabled) {
+      document
+        .querySelectorAll(".opt-btn, #solver-panel button[onclick^='submitAndNext']")
+        .forEach((btn) => {
+          btn.disabled = disabled;
+          btn.classList.toggle("opacity-50", disabled);
+          btn.classList.toggle("cursor-not-allowed", disabled);
+        });
+    }
+  
     function doneKey(level) {
       return `mw_quiz_done_${pktDate}_${level}`;
     }
@@ -251,10 +261,8 @@
       score = 0; rightCount = 0; wrongCount = 0; skipCount = 0;
       secondsLeft = 300;
       timedOut = false;
-      document.querySelectorAll(".opt-btn, #solver-panel button[onclick^='submitAndNext']").forEach(btn => {
-        btn.disabled = false;
-        btn.classList.remove("opacity-50", "cursor-not-allowed");
-      });
+      document.getElementById("solver-timer").textContent = "05:00";
+      setQuizInputsDisabled(false);
       document.getElementById("solver-summary").classList.add("hidden");
       document.getElementById("solver-level-badge").textContent = title;
       document.getElementById("solver-panel").classList.remove("hidden");
@@ -273,8 +281,9 @@
     }
 
     function selectOption(i) {
-      selectedOpt = i;
-      document.querySelectorAll(".opt-btn").forEach(b => {
+      if (timedOut) return;
+        selectedOpt = i;
+        document.querySelectorAll(".opt-btn").forEach(b => {
         const active = Number(b.dataset.opt) === i;
         b.classList.toggle("ring-2", active);
         b.classList.toggle("ring-cyan-bright", active);
@@ -283,6 +292,7 @@
     }
 
     function submitAndNext(skipped) {
+      if (timedOut) return;
       const item = activeQuestions[qIndex];
       if (skipped || selectedOpt === null) {
         skipCount += 1;
@@ -301,11 +311,18 @@
 
     function finishQuiz() {
       clearInterval(timerInterval);
+      setQuizInputsDisabled(true);
       document.getElementById("solver-progress").style.width = "100%";
       if (currentLevel) localStorage.setItem(doneKey(currentLevel), "1");
+      const titleEl = document.querySelector("#solver-summary > div");
+      if (titleEl) {
+        titleEl.textContent = timedOut ? "Time's Up — Attempt Complete" : "Attempt Complete";
+      }
       document.getElementById("summary-details").textContent =
         `Net Score: ${score} · Right (+1): ${rightCount} · Wrong (-1): ${wrongCount} · Skipped (0): ${skipCount}`;
-      document.getElementById("solver-summary").classList.remove("hidden");
+      const summary = document.getElementById("solver-summary");
+      summary.classList.remove("hidden");
+      summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
       renderCards();
     }
 
@@ -330,9 +347,13 @@
     onAuthStateChanged(auth, async (user) => {
       if (!user) return (window.location.href = "./index.html?auth=login");
       if (!user.emailVerified) return (window.location.href = "./verify.html");
-      const snap = await getDoc(doc(db, "users", user.uid));
-      const isAdmin = snap.exists() && snap.data().role === "admin";
-      document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        const isAdmin = snap.exists() && snap.data().role === "admin";
+        document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
+      } catch (err) {
+        console.warn("Role check failed:", err);
+      }
     });
   </script>
 </body>
