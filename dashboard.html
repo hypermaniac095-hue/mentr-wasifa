@@ -273,6 +273,30 @@
     setInterval(tick, 1000);
   }
 
+  async function ensureDashboardFields(user) {
+    const userRef = doc(db, "users", user.uid);
+    const lbRef = doc(db, "leaderboard", user.uid);
+    const [userSnap, lbSnap] = await Promise.all([getDoc(userRef), getDoc(lbRef)]);
+
+    const userData = userSnap.exists() ? userSnap.data() : {};
+    const userPatch = {};
+    if (!userSnap.exists() || typeof userData.role !== "string") userPatch.role = "student";
+    if (!userSnap.exists() || typeof userData.email !== "string") userPatch.email = user.email || "";
+    if (!userSnap.exists()) userPatch.createdAt = serverTimestamp();
+    if (Object.keys(userPatch).length > 0) await setDoc(userRef, userPatch, { merge: true });
+
+    const lbData = lbSnap.exists() ? lbSnap.data() : {};
+    const lbPatch = {};
+    if (!lbSnap.exists() || typeof lbData.uid !== "string") lbPatch.uid = user.uid;
+    if (!lbSnap.exists() || typeof lbData.name !== "string") {
+      lbPatch.name = user.displayName || (user.email ? user.email.split("@")[0] : "Student");
+    }
+    if (typeof lbData.points !== "number") lbPatch.points = 0;
+    if (typeof lbData.quizzesCompleted !== "number") lbPatch.quizzesCompleted = 0;
+    if (!lbSnap.exists()) lbPatch.updatedAt = serverTimestamp();
+    if (Object.keys(lbPatch).length > 0) await setDoc(lbRef, lbPatch, { merge: true });
+  }
+
 async function hydrateFromFirestore(user) {
   const [userSnap, lbSnap] = await Promise.all([
     getDoc(doc(db, "users", user.uid)),
@@ -332,6 +356,7 @@ async function hydrateFromFirestore(user) {
         return;
       }
       try {
+        await ensureDashboardFields(user);
         await hydrateFromFirestore(user);
       } catch (err) {
         console.error("Failed to load Firestore profile:", err);
