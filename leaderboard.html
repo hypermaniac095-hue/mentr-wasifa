@@ -302,8 +302,8 @@
         const accB = getAccuracyRatio(b);
         if (accB !== accA) return accB - accA;
 
-        const nameA = (a.name || a.email || "").trim();
-        const nameB = (b.name || b.email || "").trim();
+        const nameA = (a.name || "Student").trim();
+        const nameB = (b.name || "Student").trim();
         return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
       });
     }
@@ -329,7 +329,7 @@
       const myPoints = typeof me.points === "number" ? me.points : 0;
       document.getElementById("db-points-text").textContent = `${myPoints} Leaderboard Points`;
 
-      const topQuery = query(collection(db, "users"), orderBy("points", "desc"), limit(50));
+      const topQuery = query(collection(db, "leaderboard"), orderBy("points", "desc"), limit(50));
       const topSnap = await getDocs(topQuery);
       const rawUsers = topSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       const sortedTop50 = sortLeaderboardUsers(rawUsers);
@@ -341,7 +341,9 @@
         document.getElementById("db-rank-big").textContent = `#${myIndexInTop50 + 1} / ${sortedTop50.length}`;
         noteEl.classList.add("hidden");
       } else {
-        const higherCountSnap = await getCountFromServer(query(collection(db, "users"), where("points", ">", myPoints)));
+        const higherCountSnap = await getCountFromServer(
+          query(collection(db, "leaderboard"), where("points", ">", myPoints))
+        );
         const approxRank = higherCountSnap.data().count + 1;
         document.getElementById("db-rank-big").textContent = `#${approxRank}`;
         noteEl.textContent = `Outside Top 50 — Your current rank: #${approxRank}`;
