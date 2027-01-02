@@ -130,9 +130,10 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between text-xs text-white/65 gap-2">
-          <span id="db-points-text">0 Leaderboard Points</span>
-          <span id="db-reset-countdown" class="font-mono text-cyan-logo">Next reset 12:00 AM PKT in --:--:--</span>
-        </div>
+         <span id="db-points-text">0 Leaderboard Points</span>
+         <span id="db-accuracy-text" class="text-cyan-bright font-semibold">Accuracy: 0% (0/0 right)</span>
+         <span id="db-reset-countdown" class="font-mono text-cyan-logo">Next reset 12:00 AM PKT in --:--:--</span>
+       </div>
       </section>
 
       <section aria-label="Dashboard Modules">
@@ -288,19 +289,30 @@ function getSecondsUntilNextMidnightPKT() {
     setInterval(tick, 1000);
   }
 
-    async function hydrateFromFirestore(user) {
-      const snap = await getDoc(doc(db, "users", user.uid));
-      const data = snap.exists() ? snap.data() : {};
+async function hydrateFromFirestore(user) {
+   const snap = await getDoc(doc(db, "users", user.uid));
+   const data = snap.exists() ? snap.data() : {};
 
-      const displayName = (data.name || user.displayName || user.email || "Student").trim();
-      document.getElementById("db-username").textContent = displayName;
+   const displayName = (data.name || user.displayName || user.email || "Student").trim();
+   document.getElementById("db-username").textContent = displayName;
 
-      const points = typeof data.points === "number" ? data.points : 0;
-      document.getElementById("db-points-text").textContent = `${points} Leaderboard Points`;
+   const points = typeof data.points === "number" ? data.points : 0;
+   document.getElementById("db-points-text").textContent = `${points} Leaderboard Points`;
 
-      const isAdmin = data.role === "admin";
-      document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
-    }
+   const attempted = typeof data.quizAttempted === "number" ? data.quizAttempted : 0;
+   const correct = typeof data.quizCorrect === "number" ? data.quizCorrect : 0;
+   const percentage = attempted > 0
+     ? Math.max(0, Math.min(100, Math.round((correct / attempted) * 100)))
+     : 0;
+
+   document.getElementById("db-rank-bar").style.width = `${percentage}%`;
+   document.getElementById("db-accuracy-text").textContent = attempted > 0
+     ? `Accuracy: ${percentage}% (${correct}/${attempted} right)`
+     : "Accuracy: 0% (0/0 right)";
+
+   const isAdmin = data.role === "admin";
+   document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
+ }
 
     renderSidebarAndTiles();
     startPktCountdown();
