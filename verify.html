@@ -108,7 +108,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, applyActionCode } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
+  
     const firebaseConfig = {
       apiKey: "AIzaSyC5B6ocVq4jP0WeQxzsZNtw6pCRrLxtcgU",
       authDomain: "mentr-wasifa.firebaseapp.com",
@@ -118,23 +118,26 @@
       appId: "1:1031004075160:web:3552bda2fe8c9320a08ced",
       measurementId: "G-8ZHCZ7Q41J"
     };
-
+  
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode");
     const oobCode = params.get("oobCode");
     const note = document.getElementById("verify-note");
-
+  
     if (mode === "verifyEmail" && oobCode) {
       try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         await applyActionCode(auth, oobCode);
-        note.textContent = "Email verified. Tap above to continue.";
-      } catch {
-        note.textContent = "Link already used or expired. You can still log in.";
+        note.textContent = "Email verified! Tap Log in above to open your dashboard.";
+      } catch (err) {
+        const code = err?.code || "";
+        note.textContent = code === "auth/invalid-action-code"
+          ? "This verification link has expired or was already used. Log in to request a fresh one."
+          : "Could not verify automatically. Tap Log in above and try again.";
       }
     } else {
-      note.textContent = "Ready. Tap above to continue.";
+      note.textContent = "Check your inbox or spam folder for the verification link, then tap Log in.";
     }
   </script>
 </body>
