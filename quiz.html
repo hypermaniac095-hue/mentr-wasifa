@@ -184,6 +184,7 @@
     let timerInterval = null;
     let secondsLeft = 300;
     let activeQuestions = SAMPLE_MCQS;
+    let timedOut = false;
     
     function doneKey(level) {
       return `mw_quiz_done_${pktDate}_${level}`;
@@ -249,6 +250,11 @@
       qIndex = 0;
       score = 0; rightCount = 0; wrongCount = 0; skipCount = 0;
       secondsLeft = 300;
+      timedOut = false;
+      document.querySelectorAll(".opt-btn, #solver-panel button[onclick^='submitAndNext']").forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove("opacity-50", "cursor-not-allowed");
+      });
       document.getElementById("solver-summary").classList.add("hidden");
       document.getElementById("solver-level-badge").textContent = title;
       document.getElementById("solver-panel").classList.remove("hidden");
@@ -259,7 +265,10 @@
         const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
         const s = String(secondsLeft % 60).padStart(2, "0");
         document.getElementById("solver-timer").textContent = `${m}:${s}`;
-        if (secondsLeft === 0) finishQuiz();
+        if (secondsLeft === 0) {
+          timedOut = true;
+          finishQuiz();
+        }
       }, 1000);
     }
 
