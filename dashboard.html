@@ -143,10 +143,8 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
       doc,
       getDoc,
       collection,
@@ -275,8 +273,13 @@
   }
 
 async function hydrateFromFirestore(user) {
-   const snap = await getDoc(doc(db, "users", user.uid));
-   const data = snap.exists() ? snap.data() : {};
+  const [userSnap, lbSnap] = await Promise.all([
+    getDoc(doc(db, "users", user.uid)),
+    getDoc(doc(db, "leaderboard", user.uid)),
+  ]);
+  const userData = userSnap.exists() ? userSnap.data() : {};
+  const lbData = lbSnap.exists() ? lbSnap.data() : {};
+  const data = { ...userData, ...lbData };
 
    const displayName = (data.name || user.displayName || user.email || "Student").trim();
    document.getElementById("db-username").textContent = displayName;
