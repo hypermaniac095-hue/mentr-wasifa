@@ -151,7 +151,6 @@ async function syncUserProfile(user, extraName = "") {
   } catch (err) {
     console.error("FIRESTORE SAVE ERROR:", err);
     setAuthMessage("Save error: " + (err?.code || err?.message || err), true);
-    alert("Firestore error: " + (err?.code || err?.message || err));
     throw err;
   }
 }
