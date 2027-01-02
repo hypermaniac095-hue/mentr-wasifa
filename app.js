@@ -358,6 +358,10 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 
-if (new URLSearchParams(window.location.search).get("auth") === "login") {
+const shouldOpenLogin = new URLSearchParams(window.location.search).get("auth") === "login";
+const currentPath = window.location.pathname;
+const isIndexPage = currentPath.endsWith("/") || currentPath.endsWith("index.html");
+
+if (shouldOpenLogin && isIndexPage && !auth.currentUser) {
   openAuthModal("login");
 }
