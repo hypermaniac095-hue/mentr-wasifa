@@ -23,19 +23,7 @@ const DASHBOARD_REDIRECT = "./dashboard.html";
 
 // Replace with your exact Firebase Web app config from Project Settings -> General
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyC5B6ocVq4jP0WeQxzsZNtw6pCRrLxtcgU",
-  authDomain: "mentr-wasifa.firebaseapp.com",
-  projectId: "mentr-wasifa",
-  storageBucket: "mentr-wasifa.firebasestorage.app",
-  messagingSenderId: "1031004075160",
-  appId: "1:1031004075160:web:3552bda2fe8c9320a08ced",
-  measurementId: "G-8ZHCZ7Q41J"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+import { auth, db } from "./firebase.js";
 const googleProvider = new GoogleAuthProvider();
 
 const PARTNER_LINKS = [
