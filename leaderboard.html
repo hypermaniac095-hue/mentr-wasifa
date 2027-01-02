@@ -358,7 +358,7 @@
 
       tbody.innerHTML = sortedTop50.map((u, idx) => {
         const isMe = u.id === user.uid;
-        const name = escapeHtml((u.name || u.email || "Student").trim());
+        const name = escapeHtml((u.name || "Student").trim());
         const score = getPredictiveScore(u);
         const pts = typeof u.points === "number" ? u.points : 0;
         return `
