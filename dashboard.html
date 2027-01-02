@@ -1,21 +1,151 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Dashboard — Mentr Wasifa</title>
+  <title>Mentr Wasifa — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            'void-black': '#02060D',
+            'obsidian': '#050B14',
+            'navy-deep': '#061A2F',
+            'navy-streak': '#0B2545',
+            'navy-electric': '#0E3A5D',
+            'cyan-logo': '#2DD4BF',
+            'cyan-bright': '#00F2FE',
+            'cyan-mint': '#1DD1A1',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #02060D;
+      color: #FFFFFF;
+      -webkit-font-smoothing: antialiased;
+    }
+    .text-gradient-cyan {
+      background: linear-gradient(135deg, #FFFFFF 0%, #2DD4BF 50%, #00F2FE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(6,26,47,0.58) 0%, rgba(5,11,20,0.88) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(45,212,191,0.18);
+      transition: all 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(45,212,191,0.52);
+      box-shadow: 0 0 28px rgba(45,212,191,0.14);
+      transform: translateY(-2px);
+    }
+    .btn-glow-primary {
+      background: linear-gradient(135deg, #2DD4BF 0%, #1DD1A1 50%, #00F2FE 100%);
+      color: #02060D;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(45,212,191,0.28);
+      transition: transform 0.2s, box-shadow 0.25s;
+    }
+    .btn-glow-secondary {
+      background: rgba(6,26,47,0.65);
+      border: 1px solid rgba(45,212,191,0.35);
+      color: #FFFFFF;
+      transition: all 0.2s;
+    }
+    .btn-glow-secondary:hover {
+      background: rgba(14,58,93,0.85);
+      border-color: #2DD4BF;
+    }
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #2DD4BF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  </style>
 </head>
-<body class="bg-[#02060D] text-white min-h-screen flex items-center justify-center p-6">
-  <div class="max-w-md w-full rounded-3xl p-8 bg-[#061A2F]/70 border border-teal-400/30 space-y-4 text-center">
-    <h1 class="text-2xl font-extrabold">Dashboard Coming Soon</h1>
-    <p id="welcome-user" class="text-sm text-teal-300"></p>
-    <a href="./index.html" class="inline-block px-5 py-2.5 rounded-full bg-teal-400 text-[#02060D] font-bold text-sm">Back to Home</a><button onclick="logoutUser()" class="mt-2 px-4 py-2 rounded-full border border-teal-400/40 text-xs">Sign Out</button>
+<body class="min-h-screen bg-void-black text-white selection:bg-cyan-logo selection:text-void-black">
+  <header class="sticky top-0 z-40 h-16 bg-obsidian/95 backdrop-blur-xl border-b border-navy-electric/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-navy-deep border border-cyan-logo/30 text-cyan-logo cursor-pointer" aria-label="Toggle sidebar">☰</button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-navy-deep border border-cyan-logo/30 flex items-center justify-center">
+          <svg viewBox="0 0 100 80" class="w-5 h-5" fill="none">
+            <path d="M22 22C34 14 44 26 50 38C56 26 66 14 78 22" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+            <path d="M16 64L28 34L50 56L72 34L84 64" stroke="#2DD4BF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="font-extrabold text-base sm:text-lg">Mentr <span class="text-cyan-logo">Wasifa</span></span>
+        <span id="admin-badge" class="hidden px-2.5 py-0.5 rounded-full bg-cyan-bright/15 border border-cyan-bright/50 text-cyan-bright text-xs font-bold">ADMIN</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a href="./index.html" class="btn-glow-secondary px-3.5 py-2 rounded-full text-xs font-semibold">Home</a>
+      <button onclick="handleLogout()" class="btn-glow-primary px-4 py-2 rounded-full text-xs cursor-pointer">Log Out</button>
+    </div>
+  </header>
+
+  <div class="flex min-h-[calc(100vh-4rem)]">
+    <aside id="db-sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-obsidian border-r border-navy-electric/70 p-4 flex flex-col gap-1.5 transition-transform -translate-x-full lg:translate-x-0">
+      <a href="./dashboard.html" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between bg-navy-deep text-cyan-logo border border-cyan-logo/40">
+        <span>Overview</span>
+        <span class="text-xs">Home</span>
+      </a>
+      <div id="sidebar-nav-list" class="flex flex-col gap-1.5 mt-1"></div>
+    </aside>
+
+    <main class="flex-1 p-5 sm:p-8 max-w-6xl mx-auto space-y-7">
+      <section class="glass-card rounded-3xl p-6 sm:p-7 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-cyan-logo font-bold">Welcome back</p>
+            <h1 id="db-username" class="text-2xl sm:text-3xl font-extrabold mt-0.5">Loading…</h1>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs uppercase tracking-wider text-white/55 font-semibold">Leaderboard Rank</div>
+            <div id="db-rank-big" class="text-3xl sm:text-4xl font-extrabold text-gradient-cyan">#1 / 1</div>
+          </div>
+        </div>
+
+        <div class="w-full h-4 bg-void-black rounded-full overflow-hidden border border-navy-electric/80">
+          <div id="db-rank-bar" class="h-full bg-gradient-to-r from-navy-electric via-cyan-logo to-cyan-bright rounded-full transition-all duration-500" style="width:100%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-xs text-white/65 gap-2">
+          <span id="db-points-text">0 Leaderboard Points</span>
+          <span id="db-reset-countdown" class="font-mono text-cyan-logo">Next reset 12:00 AM PST in --:--:--</span>
+        </div>
+      </section>
+
+      <section aria-label="Dashboard Modules">
+        <div id="overview-tiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+    </main>
   </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyC5B6ocVq4jP0WeQxzsZNtw6pCRrLxtcgU",
       authDomain: "mentr-wasifa.firebaseapp.com",
@@ -25,20 +155,158 @@
       appId: "1:1031004075160:web:3552bda2fe8c9320a08ced",
       measurementId: "G-8ZHCZ7Q41J"
     };
-  
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const welcome = document.getElementById("welcome-user");
-  
-    onAuthStateChanged(auth, (user) => {
+    const db = getFirestore(app);
+
+    const ROUTES = {
+      quiz: "./quiz.html",
+      flashcards: "./flashcards.html",
+      community: "./community.html",
+      notes: "./notes.html",
+      masterbooks: "./masterbooks.html",
+      mocktests: "./mock-tests.html",
+      leaderboard: "./leaderboard.html",
+    };
+
+    const MODULES = [
+      { key: "quiz", num: "1.", label: "Quiz", meta: "10 Qs", eyebrow: "Daily Sprint", desc: "10 MCQs · 5:00 timer · Resets 12:00 AM PST", icon: "dumbbell" },
+      { key: "flashcards", num: "2.", label: "Flashcards", meta: "Flip", eyebrow: "Active Recall", desc: "Tap to flip previous-day MCQ cards", icon: "cards" },
+      { key: "community", num: "3.", label: "Community", meta: "Live", eyebrow: "Doubt Solver", desc: "Discuss with peers & mentor announcements", icon: "chat" },
+      { key: "notes", num: "4.", label: "Notes", meta: "Files", eyebrow: "Study Vault", desc: "Admin-curated PDF & DOCX summaries", icon: "clipboard" },
+      { key: "masterbooks", num: "5.", label: "Masterbooks", meta: "Files", eyebrow: "Reference", desc: "Comprehensive handbooks & guides", icon: "books" },
+      { key: "mocktests", num: "6.", label: "Mock Tests", meta: "Files", eyebrow: "Exam Prep", desc: "Full-length papers & answer keys", icon: "cap" },
+    ];
+
+    function renderIcon(name, sizeClass = "w-5 h-5") {
+      switch (name) {
+        case "dumbbell":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>`;
+        case "cards":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>`;
+        case "chat":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+        case "clipboard":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="4" rx="1"/><path d="M16 6h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/></svg>`;
+        case "books":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+        case "cap":
+          return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>`;
+        default:
+          return "";
+      }
+    }
+
+    function navigateTo(key) {
+      const target = ROUTES[key];
+      if (target) window.location.href = target;
+    }
+    window.navigateTo = navigateTo;
+
+    function toggleSidebar() {
+      document.getElementById("db-sidebar")?.classList.toggle("-translate-x-full");
+    }
+    window.toggleSidebar = toggleSidebar;
+
+    async function handleLogout() {
+      await signOut(auth);
+      window.location.href = "./index.html?auth=login";
+    }
+    window.handleLogout = handleLogout;
+
+    function renderSidebarAndTiles() {
+      const sidebar = document.getElementById("sidebar-nav-list");
+      sidebar.innerHTML =
+        MODULES.map(m => `
+          <a href="${ROUTES[m.key]}" class="w-full text-left px-3.5 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70 hover:text-cyan-logo transition">
+            <span class="flex items-center gap-2.5">
+              <span class="text-cyan-logo/90">${renderIcon(m.icon, "w-4 h-4")}</span>
+              <span>${m.num} ${m.label}</span>
+            </span>
+            <span class="text-xs text-white/45">${m.meta}</span>
+          </a>
+        `).join("") +
+        `
+          <a href="${ROUTES.leaderboard}" class="mt-2 w-full text-left px-3.5 py-3 rounded-xl text-sm font-semibold flex items-center justify-between text-white/80 hover:bg-navy-deep/70 hover:text-cyan-logo border-t border-navy-electric/60 pt-4 transition">
+            <span>Leaderboards</span>
+            <span class="text-xs text-cyan-logo">Rank</span>
+          </a>
+        `;
+
+      const grid = document.getElementById("overview-tiles-grid");
+      grid.innerHTML = MODULES.map(m => `
+        <button onclick="navigateTo('${m.key}')" class="glass-card rounded-3xl p-6 text-left space-y-3 cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-cyan-logo">${m.eyebrow}</span>
+            <span class="icon-badge">${renderIcon(m.icon, "w-5 h-5")}</span>
+          </div>
+          <div class="text-2xl font-extrabold">${m.num} ${m.label}</div>
+          <p class="text-xs text-white/65">${m.desc}</p>
+        </button>
+      `).join("");
+    }
+
+    function getSecondsUntilNextMidnightPST() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Los_Angeles",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).formatToParts(now);
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const elapsed = Number(map.hour) * 3600 + Number(map.minute) * 60 + Number(map.second);
+      return Math.max(0, 86400 - elapsed);
+    }
+
+    function startPstCountdown() {
+      const el = document.getElementById("db-reset-countdown");
+      const tick = () => {
+        const diff = getSecondsUntilNextMidnightPST();
+        const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const s = String(diff % 60).padStart(2, "0");
+        el.textContent = `Next reset 12:00 AM PST in ${h}:${m}:${s}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    async function hydrateFromFirestore(user) {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      const data = snap.exists() ? snap.data() : {};
+
+      const displayName = (data.name || user.displayName || user.email || "Student").trim();
+      document.getElementById("db-username").textContent = displayName;
+
+      const points = typeof data.points === "number" ? data.points : 0;
+      document.getElementById("db-points-text").textContent = `${points} Leaderboard Points`;
+
+      const isAdmin = data.role === "admin";
+      document.getElementById("admin-badge")?.classList.toggle("hidden", !isAdmin);
+    }
+
+    renderSidebarAndTiles();
+    startPstCountdown();
+
+    onAuthStateChanged(auth, async (user) => {
       if (!user) {
         window.location.href = "./index.html?auth=login";
         return;
       }
-      welcome.textContent = `Signed in as ${user.displayName || "Student"} (${user.email})`;
+      if (!user.emailVerified) {
+        window.location.href = "./verify.html";
+        return;
+      }
+      try {
+        await hydrateFromFirestore(user);
+      } catch (err) {
+        console.error("Failed to load Firestore profile:", err);
+        document.getElementById("db-username").textContent = user.displayName || "Student";
+      }
     });
-  
-    window.logoutUser = () => signOut(auth);
   </script>
 </body>
 </html>
