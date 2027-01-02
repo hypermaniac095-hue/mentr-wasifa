@@ -243,7 +243,7 @@
       document.getElementById("solver-progress").style.width = `${(qIndex / activeQuestions.length) * 100}%`;
     }
 
-    function startQuiz(key, title) {
+  async function startQuiz(key, title) {
       currentLevel = key;
       activeQuestions = await loadDailyQuiz(key);
       qIndex = 0;
